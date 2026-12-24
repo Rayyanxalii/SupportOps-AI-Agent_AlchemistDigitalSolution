@@ -1,0 +1,32 @@
+{
+  "name": "supportops-ai-agent",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --env-file-if-exists=.env --import tsx --test --test-concurrency=1 tests/*.test.ts",
+    "db:schema": "node --env-file-if-exists=.env scripts/run-sql.mjs supabase/schema.sql",
+    "db:seed": "node --env-file-if-exists=.env scripts/run-sql.mjs supabase/seed.sql",
+    "db:setup": "npm run db:schema && npm run db:seed"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
