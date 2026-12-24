@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { replaceConnections, withConnections } from "./db";
 
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) {
@@ -6,11 +7,11 @@ export class ApiError extends Error {
   }
 }
 
-const UNREACHABLE = new Set(["ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "ETIMEDOUT", "EAI_AGAIN", "CONNECT_TIMEOUT", "CONNECTION_CLOSED", "CONNECTION_ENDED", "CONNECTION_DESTROYED"]);
+const UNREACHABLE = new Set(["ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "ETIMEDOUT", "EAI_AGAIN", "CONNECT_TIMEOUT", "CONNECTION_CLOSED", "CONNECTION_ENDED", "CONNECTION_DESTROYED", "QUERY_TIMEOUT"]);
 
 /** Wraps a route handler so every failure becomes a JSON error and details stay in the server log. */
 export function route<A extends unknown[]>(handler: (...args: A) => Promise<Response>) {
-  return async (...args: A): Promise<Response> => {
+  const respond = async (args: A, firstTry: boolean): Promise<Response> => {
     try {
       return await handler(...args);
     } catch (error) {
@@ -19,11 +20,17 @@ export function route<A extends unknown[]>(handler: (...args: A) => Promise<Resp
         return Response.json({ error: error.issues[0]?.message ?? "Invalid input." }, { status: 400 });
       console.error("[api]", error);
       const code = (error as { code?: string })?.code ?? "";
+      if (UNREACHABLE.has(code)) {
+        replaceConnections();
+        // Reading again is always safe, so one lost connection need not reach the visitor.
+        if (firstTry && (args[0] as Request | undefined)?.method === "GET") return respond(args, false);
+      }
       if (UNREACHABLE.has(code)) return Response.json({ error: "The database cannot be reached. Try again shortly." }, { status: 503 });
       if (code === "42P01") return Response.json({ error: "The database is not set up yet. Run npm run db:setup." }, { status: 503 });
       return Response.json({ error: "Something went wrong on our side. Try again." }, { status: 500 });
     }
   };
+  return (...args: A) => withConnections(() => respond(args, true));
 }
 
 export async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {

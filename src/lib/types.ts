@@ -49,6 +49,8 @@ export interface TicketSummary {
   agent_decision: string | null;
   status: TicketStatus;
   priority: Priority;
+  /** True once a manager had to approve something or take the ticket over. */
+  needed_human: boolean;
   updated_at: string;
 }
 

@@ -2,13 +2,15 @@
 
 A customer support agent that looks up live orders, takes action on them, and asks a human manager before doing anything risky.
 
-**Live demo:** _add your deployed URL here_
+**Live demo:** https://supportops-agent-psi.vercel.app (the Operations password is shown on its sign-in page)
 
 The model decides what the customer wants. It never decides what is allowed: every action goes through rules written in code and checked against the database, and every step is recorded.
 
 Built with Next.js (Node.js API and React UI), Supabase PostgreSQL and Groq tool calling.
 
 ## Screenshots
+
+Colour shows who acted: teal is what the agent handled, coral is what needs a person.
 
 ### Customer chat
 

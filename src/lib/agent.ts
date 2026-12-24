@@ -76,7 +76,7 @@ export async function handleMessage(customer: Customer, text: string, existingTi
     await finishTurn(ticketId, reply, receipts);
     return { ticketId, reply, receipts };
   } finally {
-    await sql`update tickets set processing_until = null where id = ${ticketId}`.catch(() => {});
+    await db()`update tickets set processing_until = null where id = ${ticketId}`.catch(() => {});
   }
 }
 
